@@ -1,0 +1,33 @@
+{
+  "name": "uni-prompt-skills",
+  "version": "1.0.0",
+  "description": "Agent skills pack helping IT students craft rigorous, verifiable prompts for external AI tools.",
+  "type": "module",
+  "bin": {
+    "uni-prompt-skills": "./bin/cli.mjs"
+  },
+  "files": [
+    "bin/",
+    "skills/",
+    "README.md",
+    "assets/"
+  ],
+  "keywords": [
+    "agent-skills",
+    "prompt-engineering",
+    "computer-science",
+    "software-engineering",
+    "education",
+    "ai-agents"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT",
+
+  "scripts": {
+    "validate": "node scripts/validate-skills.mjs",
+    "prepublishOnly": "npm run validate"
+  }
+  
+}

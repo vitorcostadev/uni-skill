@@ -1,0 +1,31 @@
+name: Validate Skills Pack
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate skills structure and references
+        run: npm run validate
+
+      - name: Smoke-test CLI list and install
+        run: |
+          node bin/cli.mjs list
+          node bin/cli.mjs init --dir /tmp/ci-uni-skills --skills all --force
+          test -f /tmp/ci-uni-skills/uni-prompt-architect/SKILL.md
+          test -f /tmp/ci-uni-skills/uni-project-bootstrap/SKILL.md
+          test -f /tmp/ci-uni-skills/uni-study-reviewer/SKILL.md
+          test -f /tmp/ci-uni-skills/uni-lit-research/SKILL.md
+          test -f /tmp/ci-uni-skills/uni-test-harness/SKILL.md

@@ -1,0 +1,187 @@
+#!/usr/bin/env node
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT = path.resolve(__dirname, "..");
+const SKILLS_DIR = path.join(ROOT, "skills");
+const CLI_PATH = path.join(ROOT, "bin", "cli.mjs");
+
+const errors = [];
+const warnings = [];
+
+function fail(msg) {
+  errors.push(msg);
+}
+
+function warn(msg) {
+  warnings.push(msg);
+}
+
+function parseFrontmatter(rawContent) {
+  const normalized = rawContent.replace(/\r\n/g, "\n");
+  const match = normalized.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  if (!match) {
+    return null;
+  }
+
+  const frontmatterBlock = match[1];
+  const body = match[2];
+  const fields = {};
+
+  for (const line of frontmatterBlock.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const sep = trimmed.indexOf(":");
+    if (sep === -1) continue;
+    const key = trimmed.slice(0, sep).trim();
+    let value = trimmed.slice(sep + 1).trim();
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    }
+    fields[key] = value;
+  }
+
+  return { fields, body, lineCount: normalized.split("\n").length };
+}
+
+function validateCli() {
+  if (!fs.existsSync(CLI_PATH)) {
+    fail("Missing CLI entrypoint: bin/cli.mjs");
+    return;
+  }
+  const cliText = fs.readFileSync(CLI_PATH, "utf8").replace(/\r\n/g, "\n");
+  if (!cliText.startsWith("#!/usr/bin/env node\n")) {
+    fail("bin/cli.mjs must start with `#!/usr/bin/env node`");
+  }
+}
+
+function validateSkill(skillDirName) {
+  const skillPath = path.join(SKILLS_DIR, skillDirName);
+  const skillMdPath = path.join(skillPath, "SKILL.md");
+
+  if (!fs.existsSync(skillMdPath)) {
+    fail(`[${skillDirName}] Missing SKILL.md`);
+    return;
+  }
+
+  const content = fs.readFileSync(skillMdPath, "utf8");
+  const parsed = parseFrontmatter(content);
+
+  if (!parsed) {
+    fail(`[${skillDirName}] SKILL.md is missing valid YAML frontmatter (--- ... ---)`);
+    return;
+  }
+
+  const { fields, body, lineCount } = parsed;
+  const { name, description } = fields;
+
+  if (!name) {
+    fail(`[${skillDirName}] Frontmatter missing required field: name`);
+  } else {
+    if (name !== skillDirName) {
+      fail(`[${skillDirName}] Frontmatter name "${name}" does not match folder name "${skillDirName}"`);
+    }
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) || name.length > 64) {
+      fail(`[${skillDirName}] Invalid skill name "${name}" (use lowercase a-z, 0-9, hyphens, max 64 chars)`);
+    }
+  }
+
+  if (!description) {
+    fail(`[${skillDirName}] Frontmatter missing required field: description`);
+  } else if (description.length > 1024) {
+    fail(`[${skillDirName}] Description exceeds 1024 chars (${description.length})`);
+  }
+
+  if (!body.trim()) {
+    fail(`[${skillDirName}] SKILL.md body is empty`);
+  }
+
+  if (lineCount > 500) {
+    fail(`[${skillDirName}] SKILL.md exceeds 500 lines (${lineCount} lines)`);
+  }
+
+  if (/[—–]/.test(content)) {
+    warn(`[${skillDirName}] SKILL.md contains em-dash or en-dash characters; prefer standard hyphens`);
+  }
+
+  const referencedFiles = new Set();
+  const refMatches = body.matchAll(/references\/([a-zA-Z0-9._-]+\.md)/g);
+  for (const m of refMatches) {
+    referencedFiles.add(m[1]);
+  }
+
+  const refsDir = path.join(skillPath, "references");
+  for (const refFile of referencedFiles) {
+    const fullRefPath = path.join(refsDir, refFile);
+    if (!fs.existsSync(fullRefPath)) {
+      fail(`[${skillDirName}] Broken reference in SKILL.md: references/${refFile} does not exist`);
+    }
+  }
+
+  if (fs.existsSync(refsDir)) {
+    const diskFiles = fs
+      .readdirSync(refsDir, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
+      .map((entry) => entry.name);
+
+    for (const diskFile of diskFiles) {
+      const fullPath = path.join(refsDir, diskFile);
+      if (!fs.readFileSync(fullPath, "utf8").trim()) {
+        fail(`[${skillDirName}] Reference file is empty: references/${diskFile}`);
+      }
+      if (!referencedFiles.has(diskFile)) {
+        warn(`[${skillDirName}] Orphan reference file not linked in SKILL.md: references/${diskFile}`);
+      }
+    }
+  }
+}
+
+function main() {
+  validateCli();
+
+  if (!fs.existsSync(SKILLS_DIR)) {
+    fail("Missing skills/ directory");
+  } else {
+    const skillDirs = fs
+      .readdirSync(SKILLS_DIR, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+
+    if (skillDirs.length === 0) {
+      fail("No skill directories found inside skills/");
+    }
+
+    for (const dirName of skillDirs) {
+      validateSkill(dirName);
+    }
+
+    console.log(`Checked ${skillDirs.length} skill(s): ${skillDirs.join(", ")}`);
+  }
+
+  if (warnings.length > 0) {
+    console.log("\nWarnings:");
+    for (const w of warnings) {
+      console.log(`  - ${w}`);
+    }
+  }
+
+  if (errors.length > 0) {
+    console.error("\nValidation failed:");
+    for (const e of errors) {
+      console.error(`  - ${e}`);
+    }
+    process.exit(1);
+  }
+
+  console.log("\nAll skills and CLI checks passed.");
+}
+
+main();
