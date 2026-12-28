@@ -1,6 +1,6 @@
 ---
 name: uni-prompt-architect
-description: Help university IT, students structure, debug, and validate prompts to feed external AI tools (general chat LLMs or coding agents) with technical rigor and academic integrity. Use when the student asks to craft a prompt, fix a prompt that produced poor results, organize how to use AI on coursework, labs, capstones, or exams, generate an AI usage declaration, or needs routing to specialized skills (project bootstrap, study review, literature research, or test harness).
+description: Help university IT students structure, debug, and validate prompts to feed external AI tools (general chat LLMs or coding agents) with technical rigor and academic integrity. Use when the student asks to craft a prompt, fix a prompt that produced poor results, organize how to use AI on coursework, labs, capstones, or exams, generate an AI usage declaration, or needs routing to specialized skills (project bootstrap, formal requirements/domain modeling, study review, literature research, test harness, or debugging/root-cause analysis).
 ---
 
 # uni-prompt-architect
@@ -24,10 +24,16 @@ If the student's request matches one of the workflows below, use or recommend it
 
 | Student Need | Auxiliary Skill |
 | :--- | :--- |
-| Starting a project from scratch (PoC vs. MVP, requirements, user stories, `AGENTS.md`, incremental slices) | `uni-project-bootstrap` |
+| Starting a project from scratch (PoC vs. MVP, initial scope, `AGENTS.md`, incremental implementation slices) | `uni-project-bootstrap` |
+| Formal requirements and domain modeling (EARS, MoSCoW, INVEST, ISO/IEC 25010, BPMN AS-IS/TO-BE, Mermaid/PlantUML diagrams) | `uni-req-modeling` |
 | Active studying, Socratic tutoring, Macro/Meso/Micro architecture and code review, exam or defense prep | `uni-study-reviewer` |
 | Academic literature search strings, systematic comparison of student-collected papers, methodology critique | `uni-lit-research` |
-| Edge-case test matrices, linters/CI/quality gates, architectural fitness checks, security or test-oracle audits | `uni-test-harness` |
+| Preventing and auditing defects (edge-case test matrices, linters/CI/quality gates, fitness checks, security/test-oracle audits) | `uni-test-harness` |
+| Investigating failures that already occurred (MRE isolation, stack traces/logs, root-cause hypotheses, minimal reversible patches) | `uni-debug-coach` |
+
+Boundary notes:
+- `uni-project-bootstrap` vs. `uni-req-modeling`: use `uni-project-bootstrap` to frame and kick off code implementation in slices, and `uni-req-modeling` for formal requirements engineering, BPMN process modeling, and traceable technical diagrams.
+- `uni-test-harness` vs. `uni-debug-coach`: use `uni-test-harness` to prevent and audit defects before/during verification, and `uni-debug-coach` to isolate and fix concrete failures that already occurred.
 
 If the auxiliary skill is available, invoke it. If it is not, use this skill's core principles to guide the student and identify which auxiliary skill covers the workflow.
 
