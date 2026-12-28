@@ -1,0 +1,175 @@
+import { after, describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const REPO_ROOT = path.resolve(__dirname, "..");
+const CLI_PATH = path.join(REPO_ROOT, "bin", "cli.mjs");
+
+const ALL_SKILLS = [
+  "uni-debug-coach",
+  "uni-lit-research",
+  "uni-project-bootstrap",
+  "uni-prompt-architect",
+  "uni-req-modeling",
+  "uni-study-reviewer",
+  "uni-test-harness",
+];
+
+const tempDirs = [];
+
+function makeTempDir(prefix) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  tempDirs.push(dir);
+  return dir;
+}
+
+function runCli(args, cwd = REPO_ROOT) {
+  try {
+    const stdout = execFileSync(process.execPath, [CLI_PATH, ...args], {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    return { status: 0, stdout, stderr: "" };
+  } catch (err) {
+    return {
+      status: err.status ?? 1,
+      stdout: err.stdout ?? "",
+      stderr: err.stderr ?? "",
+    };
+  }
+}
+
+function installedSkillDirs(targetDir) {
+  return fs
+    .readdirSync(targetDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+}
+
+describe("uni-prompt-skills CLI", () => {
+  after(() => {
+    for (const dir of tempDirs) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("list command outputs all 7 skills and all profiles", () => {
+    const result = runCli(["list"]);
+    assert.equal(result.status, 0);
+    for (const skill of ALL_SKILLS) {
+      assert.match(result.stdout, new RegExp(`- ${skill}\\b`));
+    }
+    for (const profile of ["core", "dev", "research", "all"]) {
+      assert.match(result.stdout, new RegExp(`- ${profile}:`));
+    }
+  });
+
+  it("init --profile core installs exactly the 3 core skills", () => {
+    const dest = path.join(makeTempDir("uni-core-"), "skills");
+    const result = runCli(["init", "--dir", dest, "--profile", "core", "--force"]);
+    assert.equal(result.status, 0);
+    assert.deepEqual(installedSkillDirs(dest), [
+      "uni-project-bootstrap",
+      "uni-prompt-architect",
+      "uni-study-reviewer",
+    ]);
+  });
+
+  it("init --profile dev installs exactly the 6 dev skills", () => {
+    const dest = path.join(makeTempDir("uni-dev-"), "skills");
+    const result = runCli(["init", "--dir", dest, "--profile", "dev", "--force"]);
+    assert.equal(result.status, 0);
+    assert.deepEqual(installedSkillDirs(dest), [
+      "uni-debug-coach",
+      "uni-project-bootstrap",
+      "uni-prompt-architect",
+      "uni-req-modeling",
+      "uni-study-reviewer",
+      "uni-test-harness",
+    ]);
+  });
+
+  it("init --profile research installs exactly the 3 research skills", () => {
+    const dest = path.join(makeTempDir("uni-research-"), "skills");
+    const result = runCli(["init", "--dir", dest, "--profile", "research", "--force"]);
+    assert.equal(result.status, 0);
+    assert.deepEqual(installedSkillDirs(dest), [
+      "uni-lit-research",
+      "uni-prompt-architect",
+      "uni-study-reviewer",
+    ]);
+  });
+
+  it("init --profile all installs all 7 skills", () => {
+    const dest = path.join(makeTempDir("uni-all-"), "skills");
+    const result = runCli(["init", "--dir", dest, "--profile", "all", "--force"]);
+    assert.equal(result.status, 0);
+    assert.deepEqual(installedSkillDirs(dest), ALL_SKILLS);
+  });
+
+  it("init --target copilot installs into .github/skills", () => {
+    const cwd = makeTempDir("uni-copilot-");
+    const result = runCli(
+      ["init", "--target", "copilot", "--skills", "uni-prompt-architect", "--force"],
+      cwd
+    );
+    assert.equal(result.status, 0);
+    const expectedFile = path.join(cwd, ".github", "skills", "uni-prompt-architect", "SKILL.md");
+    assert.equal(fs.existsSync(expectedFile), true);
+  });
+
+  it("init --target windsurf installs into .windsurf/skills", () => {
+    const cwd = makeTempDir("uni-windsurf-");
+    const result = runCli(
+      ["init", "--target", "windsurf", "--skills", "uni-debug-coach", "--force"],
+      cwd
+    );
+    assert.equal(result.status, 0);
+    const expectedFile = path.join(cwd, ".windsurf", "skills", "uni-debug-coach", "SKILL.md");
+    assert.equal(fs.existsSync(expectedFile), true);
+  });
+
+  it("fails with non-zero exit code and clear error for invalid flags", () => {
+    const dest = path.join(makeTempDir("uni-invalid-"), "skills");
+
+    const invalidProfile = runCli(["init", "--dir", dest, "--profile", "invalid", "--force"]);
+    assert.notEqual(invalidProfile.status, 0);
+    assert.match(invalidProfile.stderr, /Unknown profile "invalid"/);
+
+    const invalidTarget = runCli(["init", "--target", "invalid", "--profile", "core", "--force"]);
+    assert.notEqual(invalidTarget.status, 0);
+    assert.match(invalidTarget.stderr, /Unknown target "invalid"/);
+
+    const conflictFlags = runCli([
+      "init",
+      "--dir",
+      dest,
+      "--profile",
+      "core",
+      "--skills",
+      "uni-debug-coach",
+      "--force",
+    ]);
+    assert.notEqual(conflictFlags.status, 0);
+    assert.match(conflictFlags.stderr, /mutually exclusive/);
+
+    const unknownSkill = runCli([
+      "init",
+      "--dir",
+      dest,
+      "--skills",
+      "nonexistent-skill",
+      "--force",
+    ]);
+    assert.notEqual(unknownSkill.status, 0);
+    assert.match(unknownSkill.stderr, /Unknown skill\(s\): nonexistent-skill/);
+  });
+});

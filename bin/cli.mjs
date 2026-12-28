@@ -11,15 +11,32 @@ const __dirname = path.dirname(__filename);
 const PACKAGE_ROOT = path.resolve(__dirname, "..");
 const SKILLS_SOURCE_DIR = path.join(PACKAGE_ROOT, "skills");
 
-const TARGET_PRESETS = {
+export const TARGET_PRESETS = {
   agent: ".agent/skills",
+  antigravity: ".agent/skills",
   claude: ".claude/skills",
   cursor: ".cursor/skills",
+  copilot: ".github/skills",
   gemini: ".gemini/skills",
   codex: ".codex/skills",
+  windsurf: ".windsurf/skills",
 };
 
-function getAvailableSkills() {
+export const SKILL_PROFILES = {
+  core: ["uni-prompt-architect", "uni-project-bootstrap", "uni-study-reviewer"],
+  dev: [
+    "uni-prompt-architect",
+    "uni-project-bootstrap",
+    "uni-study-reviewer",
+    "uni-test-harness",
+    "uni-debug-coach",
+    "uni-req-modeling",
+  ],
+  research: ["uni-prompt-architect", "uni-lit-research", "uni-study-reviewer"],
+  all: null,
+};
+
+export function getAvailableSkills() {
   if (!fs.existsSync(SKILLS_SOURCE_DIR)) {
     return [];
   }
@@ -28,6 +45,19 @@ function getAvailableSkills() {
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
+}
+
+export function resolveProfileSkills(profileName, availableSkills) {
+  if (!Object.hasOwn(SKILL_PROFILES, profileName)) {
+    throw new Error(
+      `Unknown profile "${profileName}". Valid profiles: ${Object.keys(SKILL_PROFILES).join(", ")}`
+    );
+  }
+  const configured = SKILL_PROFILES[profileName];
+  if (configured === null) {
+    return [...availableSkills];
+  }
+  return [...configured];
 }
 
 function printHelp() {
@@ -42,13 +72,15 @@ Usage:
 Options:
   --target <preset>   Target tool preset: ${Object.keys(TARGET_PRESETS).join(", ")}
   --dir <path>        Custom destination directory (overrides --target)
-  --skills <list>     "all" or comma-separated skill names
+  --profile <name>    Install a curated profile: ${Object.keys(SKILL_PROFILES).join(", ")}
+  --skills <list>     "all" or comma-separated skill names (mutually exclusive with --profile)
   --force             Overwrite existing installed skills without asking
   -h, --help          Show this help message
 
 Examples:
   npx uni-prompt-skills init
-  npx uni-prompt-skills init --target cursor --skills all
+  npx uni-prompt-skills init --target cursor --profile dev
+  npx uni-prompt-skills init --target copilot --profile core --force
   npx uni-prompt-skills init --dir .agent/skills --skills uni-prompt-architect,uni-test-harness
 `);
 }
@@ -58,6 +90,7 @@ function parseArgs(argv) {
     command: argv[0] && !argv[0].startsWith("-") ? argv[0] : "init",
     target: null,
     dir: null,
+    profile: null,
     skills: null,
     force: false,
     help: false,
@@ -73,6 +106,8 @@ function parseArgs(argv) {
       args.target = argv[++i];
     } else if (token === "--dir" && argv[i + 1]) {
       args.dir = argv[++i];
+    } else if (token === "--profile" && argv[i + 1]) {
+      args.profile = argv[++i];
     } else if (token === "--skills" && argv[i + 1]) {
       args.skills = argv[++i];
     }
@@ -82,12 +117,18 @@ function parseArgs(argv) {
 }
 
 async function promptForOptions(args, availableSkills) {
+  if (args.profile && args.skills) {
+    throw new Error(
+      'Options "--profile" and "--skills" are mutually exclusive. Use either --profile or --skills.'
+    );
+  }
+
   const rl = readline.createInterface({ input, output });
   try {
     let destinationDir = args.dir;
 
     if (!destinationDir && args.target) {
-      if (!TARGET_PRESETS[args.target]) {
+      if (!Object.hasOwn(TARGET_PRESETS, args.target)) {
         throw new Error(
           `Unknown target "${args.target}". Valid presets: ${Object.keys(TARGET_PRESETS).join(", ")}`
         );
@@ -114,7 +155,7 @@ async function promptForOptions(args, availableSkills) {
           throw new Error("Destination path cannot be empty.");
         }
         destinationDir = custom;
-      } else if (TARGET_PRESETS[answer]) {
+      } else if (Object.hasOwn(TARGET_PRESETS, answer)) {
         destinationDir = TARGET_PRESETS[answer];
       } else {
         throw new Error(`Invalid selection: ${answer}`);
@@ -122,32 +163,47 @@ async function promptForOptions(args, availableSkills) {
     }
 
     let selectedSkills = availableSkills;
-    if (args.skills && args.skills !== "all") {
+    if (args.profile) {
+      selectedSkills = resolveProfileSkills(args.profile, availableSkills);
+    } else if (args.skills && args.skills !== "all") {
       selectedSkills = args.skills
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
     } else if (!args.skills) {
+      console.log("\nAvailable profiles:");
+      for (const [profileName, list] of Object.entries(SKILL_PROFILES)) {
+        const desc = list === null ? "all skills" : list.join(", ");
+        console.log(`  - ${profileName}: ${desc}`);
+      }
+
       console.log("\nAvailable skills:");
       availableSkills.forEach((name, idx) => {
         console.log(`  ${idx + 1}. ${name}`);
       });
       const raw = (
-        await rl.question('\nInstall which skills? ("all" or comma-separated numbers/names) [all]: ')
+        await rl.question(
+          '\nInstall which profile or skills? (profile name, "all", or comma-separated numbers/names) [all]: '
+        )
       ).trim();
 
       if (raw && raw.toLowerCase() !== "all") {
-        selectedSkills = raw
-          .split(",")
-          .map((item) => item.trim())
-          .filter(Boolean)
-          .map((item) => {
-            const num = Number.parseInt(item, 10);
-            if (!Number.isNaN(num) && num >= 1 && num <= availableSkills.length) {
-              return availableSkills[num - 1];
-            }
-            return item;
-          });
+        const normalized = raw.toLowerCase();
+        if (Object.hasOwn(SKILL_PROFILES, normalized)) {
+          selectedSkills = resolveProfileSkills(normalized, availableSkills);
+        } else {
+          selectedSkills = raw
+            .split(",")
+            .map((item) => item.trim())
+            .filter(Boolean)
+            .map((item) => {
+              const num = Number.parseInt(item, 10);
+              if (!Number.isNaN(num) && num >= 1 && num <= availableSkills.length) {
+                return availableSkills[num - 1];
+              }
+              return item;
+            });
+        }
       }
     }
 
@@ -210,6 +266,18 @@ async function runInit(args) {
   }
 }
 
+function runList() {
+  const skills = getAvailableSkills();
+  console.log("Available skills:\n");
+  skills.forEach((skill) => console.log(`- ${skill}`));
+
+  console.log("\nAvailable profiles:\n");
+  for (const [profileName, list] of Object.entries(SKILL_PROFILES)) {
+    const members = list === null ? skills : list;
+    console.log(`- ${profileName}: ${members.join(", ")}`);
+  }
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
 
@@ -219,9 +287,7 @@ async function main() {
   }
 
   if (args.command === "list") {
-    const skills = getAvailableSkills();
-    console.log("Available skills:\n");
-    skills.forEach((skill) => console.log(`- ${skill}`));
+    runList();
     return;
   }
 
@@ -235,7 +301,13 @@ async function main() {
   process.exit(1);
 }
 
-main().catch((err) => {
-  console.error(`Error: ${err.message}`);
-  process.exit(1);
-});
+const isDirectExecution =
+  process.argv[1] &&
+  fs.realpathSync(path.resolve(process.argv[1])) === fs.realpathSync(__filename);
+
+if (isDirectExecution) {
+  main().catch((err) => {
+    console.error(`Error: ${err.message}`);
+    process.exit(1);
+  });
+}

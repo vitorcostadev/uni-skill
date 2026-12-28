@@ -3,12 +3,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { SKILL_PROFILES } from "../bin/cli.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, "..");
 const SKILLS_DIR = path.join(ROOT, "skills");
 const CLI_PATH = path.join(ROOT, "bin", "cli.mjs");
+const README_PATH = path.join(ROOT, "README.md");
 
 const errors = [];
 const warnings = [];
@@ -143,6 +145,58 @@ function validateSkill(skillDirName) {
   }
 }
 
+function validateArchitectRouting(skillDirs) {
+  const architectPath = path.join(SKILLS_DIR, "uni-prompt-architect", "SKILL.md");
+  if (!fs.existsSync(architectPath)) {
+    fail("Missing orchestrator skill: skills/uni-prompt-architect/SKILL.md");
+    return;
+  }
+
+  const content = fs.readFileSync(architectPath, "utf8").replace(/\r\n/g, "\n");
+  const routingMatch = content.match(/## Routing to Auxiliary Skills\n([\s\S]*?)(?:\n## |\s*$)/);
+  if (!routingMatch) {
+    fail("[uni-prompt-architect] Missing '## Routing to Auxiliary Skills' section");
+    return;
+  }
+
+  const routingSection = routingMatch[1];
+  for (const dirName of skillDirs) {
+    if (dirName === "uni-prompt-architect") continue;
+    if (!routingSection.includes(dirName)) {
+      fail(`[uni-prompt-architect] Routing section does not cite auxiliary skill: ${dirName}`);
+    }
+  }
+}
+
+function validateCliProfiles(skillDirs) {
+  const availableSet = new Set(skillDirs);
+  for (const [profileName, members] of Object.entries(SKILL_PROFILES)) {
+    if (members === null) continue;
+    if (!Array.isArray(members) || members.length === 0) {
+      fail(`[cli] Profile "${profileName}" must be a non-empty array or null`);
+      continue;
+    }
+    for (const skillName of members) {
+      if (!availableSet.has(skillName)) {
+        fail(`[cli] Profile "${profileName}" references unknown skill: ${skillName}`);
+      }
+    }
+  }
+}
+
+function validateReadmeSync(skillDirs) {
+  if (!fs.existsSync(README_PATH)) {
+    warn("Missing README.md");
+    return;
+  }
+  const readmeContent = fs.readFileSync(README_PATH, "utf8");
+  for (const dirName of skillDirs) {
+    if (!readmeContent.includes(dirName)) {
+      warn(`[readme] Skill "${dirName}" is not mentioned in README.md`);
+    }
+  }
+}
+
 function main() {
   validateCli();
 
@@ -162,6 +216,10 @@ function main() {
     for (const dirName of skillDirs) {
       validateSkill(dirName);
     }
+
+    validateArchitectRouting(skillDirs);
+    validateCliProfiles(skillDirs);
+    validateReadmeSync(skillDirs);
 
     console.log(`Checked ${skillDirs.length} skill(s): ${skillDirs.join(", ")}`);
   }

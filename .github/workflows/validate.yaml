@@ -20,12 +20,21 @@ jobs:
       - name: Validate skills structure and references
         run: npm run validate
 
-      - name: Smoke-test CLI list and install
+      - name: Run CLI automated tests
+        run: npm test
+
+      - name: Smoke-test CLI list and profile installs
         run: |
           node bin/cli.mjs list
-          node bin/cli.mjs init --dir /tmp/ci-uni-skills --skills all --force
-          test -f /tmp/ci-uni-skills/uni-prompt-architect/SKILL.md
-          test -f /tmp/ci-uni-skills/uni-project-bootstrap/SKILL.md
-          test -f /tmp/ci-uni-skills/uni-study-reviewer/SKILL.md
-          test -f /tmp/ci-uni-skills/uni-lit-research/SKILL.md
-          test -f /tmp/ci-uni-skills/uni-test-harness/SKILL.md
+          node bin/cli.mjs init --dir /tmp/ci-uni-skills-all --profile all --force
+          test -f /tmp/ci-uni-skills-all/uni-prompt-architect/SKILL.md
+          test -f /tmp/ci-uni-skills-all/uni-project-bootstrap/SKILL.md
+          test -f /tmp/ci-uni-skills-all/uni-req-modeling/SKILL.md
+          test -f /tmp/ci-uni-skills-all/uni-study-reviewer/SKILL.md
+          test -f /tmp/ci-uni-skills-all/uni-lit-research/SKILL.md
+          test -f /tmp/ci-uni-skills-all/uni-test-harness/SKILL.md
+          test -f /tmp/ci-uni-skills-all/uni-debug-coach/SKILL.md
+          node bin/cli.mjs init --dir /tmp/ci-uni-skills-core --profile core --force
+          test -f /tmp/ci-uni-skills-core/uni-prompt-architect/SKILL.md
+          test -f /tmp/ci-uni-skills-core/uni-project-bootstrap/SKILL.md
+          test -f /tmp/ci-uni-skills-core/uni-study-reviewer/SKILL.md
