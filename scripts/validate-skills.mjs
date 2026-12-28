@@ -186,13 +186,13 @@ function validateCliProfiles(skillDirs) {
 
 function validateReadmeSync(skillDirs) {
   if (!fs.existsSync(README_PATH)) {
-    warn("Missing README.md");
+    fail("Missing README.md");
     return;
   }
   const readmeContent = fs.readFileSync(README_PATH, "utf8");
   for (const dirName of skillDirs) {
     if (!readmeContent.includes(dirName)) {
-      warn(`[readme] Skill "${dirName}" is not mentioned in README.md`);
+      fail(`[readme] Skill "${dirName}" is not mentioned in README.md`);
     }
   }
 }

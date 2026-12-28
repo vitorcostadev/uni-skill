@@ -7,89 +7,106 @@
 # uni-prompt-skills
 <!-- markdownlint-enable MD041 -->
 
-Prompt design and verification tools for university students studying IT.
+Prompt design, requirements modeling, debugging, and verification tools for university students studying IT.
 
-![5 Skills](https://img.shields.io/badge/skills-5-38BDF8?style=flat)
+[![Validate Skills Pack](https://github.com/vitorcostadev/uni-skill/actions/workflows/validate.yaml/badge.svg)](https://github.com/vitorcostadev/uni-skill/actions/workflows/validate.yaml)
+![7 Skills](https://img.shields.io/badge/skills-7-38BDF8?style=flat)
 ![Node >= 18](https://img.shields.io/badge/node-%3E%3D18-34D399?style=flat)
 ![MIT License](https://img.shields.io/badge/license-MIT-818CF8?style=flat)
 
 ---
 
-This pack contains five modular agent skills for university students studying
+This pack contains seven modular agent skills for university students studying
 IT, computer science, and software engineering. They help students write
 structured, verifiable prompts for tools such as ChatGPT, Gemini, Claude,
-Cursor, Claude Code, Gemini CLI, and Copilot. The skills support coursework
-while respecting academic integrity.
+Cursor, Claude Code, Gemini CLI, GitHub Copilot, and Windsurf. The skills support
+coursework while respecting academic integrity.
 
 ## How the skills work
 
 The skill files are in English. In chat, use the exact language the student
 writes or speaks for explanations, checklists, and generated prompts. The
 skills decline requests to complete graded assignments, fabricate references,
-or bypass autograders, and redirect students to legitimate engineering
-workflows.
+weaken test oracles, or bypass autograders, and redirect students to legitimate
+engineering workflows.
 
-Each generated prompt separates the task for the target AI from the constraints
-it must follow. Every output includes a manual verification checklist and an
-optional Academic AI Usage Declaration.
+Each generated prompt separates the task for the target AI (`# Instructions`)
+from the constraints it must follow (`# Guidance`). Every output includes a
+manual verification checklist and an optional Academic AI Usage Declaration.
 
 ## Included Skills
 
 | Skill | Purpose | Templates (`references/`) |
 | :--- | :--- | :--- |
-| **`uni-prompt-architect`** | Main orchestrator: triages requests, debugs weak prompts, enforces anti-ambiguity rules, generates AI usage declarations, and routes to auxiliary skills. | `prompt-blueprint.md`, `anti-ambiguity-checklist.md`, `ai-usage-declaration.md` |
-| **`uni-project-bootstrap`** | Organizes projects from scratch: PoC vs. Prototype vs. MVP framing, testable requirements, user stories, lean `AGENTS.md`, and incremental Slice prompts. | `poc-vs-mvp-canvas.md`, `requirements-and-stories.md`, `agents-md-template.md`, `slice-prompt-template.md` |
+| **`uni-prompt-architect`** | Main orchestrator: triages requests, debugs weak prompts, enforces anti-ambiguity rules, generates AI usage declarations, and routes to all 6 auxiliary skills. | `prompt-blueprint.md`, `anti-ambiguity-checklist.md`, `ai-usage-declaration.md` |
+| **`uni-project-bootstrap`** | Organizes projects from scratch: PoC vs. Prototype vs. MVP framing, initial requirements, lean `AGENTS.md`, and incremental Slice prompts. | `poc-vs-mvp-canvas.md`, `requirements-and-stories.md`, `agents-md-template.md`, `slice-prompt-template.md` |
+| **`uni-req-modeling`** | Formal requirements & modeling: EARS syntax, MoSCoW, INVEST stories, ISO/IEC 25010 SQuaRE, BPMN AS-IS/TO-BE, and Mermaid/PlantUML diagrams-as-code. | `ears-and-moscow-prompt.md`, `bpmn-process-modeling.md`, `diagram-as-code-prompt.md` |
 | **`uni-study-reviewer`** | Active-learning prompts: turn-by-turn Socratic tutor, Macro/Meso/Micro architecture and code review (read-only), and exam/defense (banca) simulator. | `socratic-tutor-prompt.md`, `architecture-code-review.md`, `defense-and-exam-prep.md` |
 | **`uni-lit-research`** | Academic research prompts: English Boolean search strings (ACM, IEEE, Scopus, arXiv), closed-world paper comparison matrices, and methodology critique with zero citation fabrication. | `search-string-builder.md`, `paper-comparison-matrix.md`, `methodology-critique-prompt.md` |
-| **`uni-test-harness`** | Verification prompts: edge-case and failure-mode test matrices, automated quality gates and architectural fitness checks, and security/test-oracle audits. | `edge-case-test-matrix.md`, `quality-gates-setup.md`, `ai-code-security-audit.md` |
+| **`uni-test-harness`** | Defect prevention & audits: edge-case and failure-mode test matrices, automated quality gates and architectural fitness checks, and security/test-oracle audits. | `edge-case-test-matrix.md`, `quality-gates-setup.md`, `ai-code-security-audit.md` |
+| **`uni-debug-coach`** | Failure investigation: isolating Minimal Reproducible Examples (MREs), read-only root-cause hypotheses from traces/logs, and red-to-green minimal reversible patches. | `mre-bug-report.md`, `root-cause-hypothesis.md`, `safe-patch-verification.md` |
 
 ## Installation via `npx`
 
 Use Node.js 18 or later.
 
-Run the installer to choose a target tool and skills:
+Run the interactive installer to choose a target tool and profile or skills:
 
 ```bash
-npx uni-prompt-skills init
+npx github:vitorcostadev/uni-skill init
 ```
 
-Or select a target and skills with command-line options:
+### Installation Profiles (`--profile`)
+
+Install a curated subset or the full pack with `--profile`:
+
+- **`core`**: `uni-prompt-architect`, `uni-project-bootstrap`, `uni-study-reviewer`
+- **`dev`**: `uni-prompt-architect`, `uni-project-bootstrap`, `uni-study-reviewer`, `uni-test-harness`, `uni-debug-coach`, `uni-req-modeling`
+- **`research`**: `uni-prompt-architect`, `uni-lit-research`, `uni-study-reviewer`
+- **`all`**: all 7 skills in `skills/`
+
+Available `--target` presets: `copilot` (`.github/skills`), `antigravity` (`.agent/skills`), `windsurf` (`.windsurf/skills`), `cursor` (`.cursor/skills`), `claude` (`.claude/skills`), `gemini` (`.gemini/skills`), `codex` (`.codex/skills`), `agent` (`.agent/skills`).
 
 ```bash
-# Cursor
-npx uni-prompt-skills init --target cursor --skills all
+# GitHub Copilot + dev profile
+npx github:vitorcostadev/uni-skill init --target copilot --profile dev
 
-# Claude Code
-npx uni-prompt-skills init --target claude --skills all
+# Antigravity + all skills
+npx github:vitorcostadev/uni-skill init --target antigravity --profile all
 
-# Gemini / Generic Agent directory
-npx uni-prompt-skills init --target agent --skills all
+# Windsurf + core profile
+npx github:vitorcostadev/uni-skill init --target windsurf --profile core
 
-# Custom path + specific skills
-npx uni-prompt-skills init --dir .agent/skills --skills uni-prompt-architect,uni-test-harness
+# Cursor + specific skills
+npx github:vitorcostadev/uni-skill init --target cursor --skills uni-prompt-architect,uni-debug-coach
+
+# Custom directory + research profile
+npx github:vitorcostadev/uni-skill init --dir .agent/skills --profile research --force
 ```
 
-To see all available skills:
+To list all available skills and profiles:
 
 ```bash
-npx uni-prompt-skills list
+npx github:vitorcostadev/uni-skill list
 ```
 
-## Quick start
+## Quick-Start Example Prompts
 
-After installing the skills, try one of these prompts or adapt it to your
-project:
+After installing the skills, try one of these prompts or adapt it to your project:
 
-- Revise a vague request: `ChatGPT gave me bloated code after I asked for a clean, fast Spring Boot API. Help me identify what was underspecified and rewrite the request for a book-catalog endpoint.`
-- Scope a project: `I'm planning a six-week Java and Angular project. Help me decide whether a PoC or MVP fits, then break the work into verifiable slices.`
-- Review code: `Write a read-only prompt for Cursor to review my Node.js payment module at the Macro, Meso, and Micro levels. Do not edit files.`
-- Search the literature: `Help me build Boolean search strings for ACM Digital Library and IEEE Xplore for my capstone on AI-assisted testing (2022-2026).`
-- Design tests: `Create a JUnit 5 test matrix for Claude Code that covers edge cases and failure modes without weakening existing assertions.`
+- **Revise a vague request**: `ChatGPT gave me bloated code after I asked for a clean, fast Spring Boot API. Help me identify what was underspecified and rewrite the request for a book-catalog endpoint.`
+- **Scope a project**: `I'm planning a six-week Java and Angular project. Help me decide whether a PoC or MVP fits, then break the work into verifiable slices.`
+- **Model requirements & diagrams**: `Turn my library-loan case study into EARS requirements with MoSCoW priorities, a TO-BE BPMN flow table, and a focused Mermaid ER diagram.`
+- **Review code**: `Write a read-only prompt for Cursor to review my Node.js payment module at the Macro, Meso, and Micro levels. Do not edit files.`
+- **Search the literature**: `Help me build Boolean search strings for ACM Digital Library and IEEE Xplore for my capstone on AI-assisted testing (2022-2026).`
+- **Design tests**: `Create a JUnit 5 test matrix for Claude Code that covers edge cases and failure modes without weakening existing assertions.`
+- **Debug a failure**: `My FastAPI endpoint throws a 500 error on nested payloads. Help me build a Minimal Reproducible Example and a read-only root-cause investigation prompt.`
 
-## Validate locally
+## Local Validation
 
 ```bash
 npm run validate
+npm test
 ```
 
 ## License
