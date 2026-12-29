@@ -85,3 +85,4 @@ If the course requires documenting AI assistance, offer to draft a brief **AI Us
 - **Bloated `AGENTS.md`**: An `AGENTS.md` longer than ~100 lines gets ignored or crowds out task context. Keep it short, linking out to `docs/` files for detailed business rules and data models.
 - **Confusing PoC with MVP**: A PoC validates one risky hypothesis against a clear pass/fail threshold; it does not need full production practices. An MVP still needs modular boundaries and repeatable tests.
 - **Silent assumptions**: Require the target AI to surface open questions before editing code whenever requirements or domain rules are incomplete.
+- **Parallel group-project collisions**: In multi-student projects, freeze shared contracts in Slice 1 and assign non-overlapping branches/modules per teammate (see `references/slice-prompt-template.md`).

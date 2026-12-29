@@ -121,6 +121,8 @@ npm run validate
 npm test
 ```
 
+Behavioral regression scenarios (routing, boundary disambiguation, dual-mode, language adaptation, and academic integrity) live in [evals/scenarios.json](./evals/scenarios.json) and are structurally checked by `npm run validate`.
+
 ## License
 
 [MIT](./LICENSE)

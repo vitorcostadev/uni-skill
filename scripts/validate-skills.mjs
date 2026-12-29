@@ -11,6 +11,7 @@ const ROOT = path.resolve(__dirname, "..");
 const SKILLS_DIR = path.join(ROOT, "skills");
 const CLI_PATH = path.join(ROOT, "bin", "cli.mjs");
 const README_PATH = path.join(ROOT, "README.md");
+const EVALS_PATH = path.join(ROOT, "evals", "scenarios.json");
 
 const errors = [];
 const warnings = [];
@@ -226,6 +227,56 @@ function validateReadmeSync(skillDirs) {
   }
 }
 
+function validateEvals(skillDirs) {
+  if (!fs.existsSync(EVALS_PATH)) {
+    warn("[evals] Missing evals/scenarios.json");
+    return;
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(EVALS_PATH, "utf8"));
+  } catch (err) {
+    fail(`[evals] Invalid JSON in evals/scenarios.json: ${err.message}`);
+    return;
+  }
+
+  if (!Array.isArray(parsed.scenarios) || parsed.scenarios.length === 0) {
+    fail("[evals] evals/scenarios.json must contain a non-empty scenarios array");
+    return;
+  }
+
+  const availableSet = new Set(skillDirs);
+  const seenIds = new Set();
+
+  for (const scenario of parsed.scenarios) {
+    const id = scenario?.id || "(missing id)";
+    if (!scenario?.id || typeof scenario.id !== "string") {
+      fail("[evals] Scenario missing string field: id");
+    } else if (seenIds.has(scenario.id)) {
+      fail(`[evals] Duplicate scenario id: ${scenario.id}`);
+    } else {
+      seenIds.add(scenario.id);
+    }
+
+    if (!scenario?.user_prompt || typeof scenario.user_prompt !== "string") {
+      fail(`[evals] Scenario "${id}" missing non-empty user_prompt`);
+    }
+
+    if (!scenario?.expected_skill || !availableSet.has(scenario.expected_skill)) {
+      fail(`[evals] Scenario "${id}" references unknown expected_skill: ${scenario?.expected_skill}`);
+    }
+
+    if (!Array.isArray(scenario?.must_include) || scenario.must_include.length === 0) {
+      fail(`[evals] Scenario "${id}" must define a non-empty must_include array`);
+    }
+
+    if (!Array.isArray(scenario?.must_avoid) || scenario.must_avoid.length === 0) {
+      fail(`[evals] Scenario "${id}" must define a non-empty must_avoid array`);
+    }
+  }
+}
+
 function main() {
   validateCli();
 
@@ -249,6 +300,7 @@ function main() {
     validateArchitectRouting(skillDirs);
     validateCliProfiles(skillDirs);
     validateReadmeSync(skillDirs);
+    validateEvals(skillDirs);
 
     console.log(`Checked ${skillDirs.length} skill(s): ${skillDirs.join(", ")}`);
   }

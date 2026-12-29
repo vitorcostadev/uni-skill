@@ -76,3 +76,43 @@ When a prompt produces poor results, check it for these six failure modes before
 4. **No Prohibitions (Missing Guidance)**: The prompt says what to do but not what to avoid, such as inventing packages, skipping edge cases, or rewriting unrelated files. Add an explicit `# Guidance` block.
 5. **Wrong Target Calibration**: The prompt uses chat-style instructions for a coding agent or asks a chat AI to inspect files it cannot access. Choose Blueprint A or B to match the target.
 6. **Passive Delegation**: The prompt says "just do it" without asking for trade-offs, questions, or verification commands. Require specific verification output.
+
+## Worked Example: Before -> Diagnosis -> After
+
+Use this calibration example to model concise, observable rewrites (especially helpful for smaller/faster LLMs).
+
+**Weak student prompt (Before):**
+> "Build a clean, fast Spring Boot REST API for a university library with complete tests."
+
+**Diagnosis (3 root causes):**
+1. **Overloaded Scope**: Asks for an entire system (books, loans, users, auth, tests) in one shot.
+2. **Vague Quality Terms**: "clean", "fast", and "complete tests" have no verifiable criteria.
+3. **Missing Guidance**: No boundary on files, dependencies, or verification commands.
+
+**Rewritten prompt (After - Blueprint B, Slice 1 only):**
+```text
+# Role
+Act as a disciplined Software Engineering pair programmer working inside this Java 21 / Spring Boot 3.x repository.
+
+# Context
+- Target module in scope: `src/main/java/edu/library/book/` and `src/test/java/edu/library/book/`
+- Authoritative spec: `POST /api/books` creates a book (`isbn`, `title`, `author`); `GET /api/books/{isbn}` returns `200` or `404` with JSON error body.
+- Out of scope (do NOT modify): loans, authentication, UI, or unrelated packages.
+
+# Instructions
+1. Read `AGENTS.md` and `pom.xml`, then propose a 4-bullet file-by-file plan before editing.
+2. Implement ONLY Slice 1: Book entity/DTO, repository, service, controller, and validation (`isbn` non-blank, unique).
+3. Add JUnit 5 tests covering: valid create (`201`), duplicate ISBN (`409`), blank title (`400`), and unknown ISBN (`404`).
+4. Run `./mvnw test` and report the exact pass/fail summary.
+
+# Guidance (Strict Rules)
+- Do NOT add new Maven dependencies or touch files outside `edu/library/book/`.
+- Do NOT weaken assertions or skip tests to make the build pass.
+- If any validation rule is ambiguous, stop and ask before editing.
+
+# Output Format
+1. File-by-File Plan
+2. Summary of Changes
+3. Exact `./mvnw test` Command & Real Output
+4. 3 Manual Checks Before `git commit`
+```

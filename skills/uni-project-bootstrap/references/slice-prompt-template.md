@@ -55,3 +55,12 @@ Execute ONLY **Slice [NUMBER]: [SHORT SLICE TITLE]**:
 - Did you run the canonical test and build commands yourself in your local terminal?
 - Can you explain how each created file maps to your requirements and architecture?
 - Did you create a clean Git checkpoint (`git add ... && git commit -m "feat: complete slice X ..."`) before opening a fresh session for the next slice?
+
+## Team / Group-Project Coordination (2 to 5 Students)
+
+When multiple students share a repository, add these four rules to `AGENTS.md` and each Slice prompt to prevent merge conflicts and broken integrations:
+
+1. **Freeze Shared Contracts First**: Merge Slice 1 (repository skeleton, shared DTO/API contracts in `docs/02-data-and-contracts.md`, and canonical test command) into `main` before teammates branch out.
+2. **One Branch and One Vertical Slice per Student**: Assign non-overlapping module directories (for example, `feat/slice-2-catalog` vs. `feat/slice-3-loans`) so two coding agents do not edit the same files concurrently.
+3. **Strict Diff Ownership**: Instruct each student's coding agent not to reformat shared configuration files (`package.json`, `pom.xml`, router registries) outside the approved slice plan.
+4. **Cross-Review Before Merge (3-Point PR Gate)**: Before merging a teammate's PR, a second student must (a) run the canonical test suite locally, (b) verify `git diff` stays within the assigned slice, and (c) confirm the author can explain the main design choice.
