@@ -1,6 +1,7 @@
 ---
 name: uni-req-modeling
-description: Help university IT students build structured prompts for external AI tools to perform formal requirements engineering and domain modeling using EARS syntax, MoSCoW prioritization, INVEST user stories, Use Case 2.0 slices, ISO/IEC 25010 SQuaRE quality attributes, BPMN AS-IS/TO-BE process modeling, and Mermaid/PlantUML diagrams-as-code. Use when the student asks to formalize requirements, model business processes, draw UML/ER/sequence diagrams as code, or establish requirement traceability.
+description: Formalize requirements and domain models using EARS syntax, MoSCoW, INVEST stories, ISO/IEC 25010, BPMN AS-IS/TO-BE, and Mermaid/PlantUML diagrams. Use for requirements engineering, process modeling, or traceable UML/ER diagrams.
+license: MIT
 ---
 
 # uni-req-modeling
@@ -10,6 +11,13 @@ Help university students in computer science, software engineering, and informat
 ## Language Adaptation Rule
 
 All skill files are written in English. In every conversation, you MUST adapt your questions, explanations, checklists, and generated prompts to the language the user writes or speaks. Use another language for the target prompt only when the user explicitly requests it, such as an English prompt during a Portuguese conversation.
+
+## Execution Mode
+
+Support two modes while keeping the Academic Integrity Guardrail intact in both:
+
+- **Prompt Mode** (default when the student asks for a prompt or mentions an external AI tool): deliver a copy-paste prompt built from the matching `references/` template, rationale, and verification checklist.
+- **Direct Session Mode** (when the student asks to structure requirements, BPMN tables, or a focused diagram directly here): apply the exact same EARS/MoSCoW/BPMN/diagram rules, `[DECISION NEEDED]` markers, and traceability requirements directly in this conversation.
 
 ## When to Use (and Boundary with `uni-project-bootstrap`)
 
@@ -36,7 +44,7 @@ When refusing, keep the response brief and use these three steps:
 
 Collect only what is missing before drafting the prompt:
 
-1. **Target AI**: General chat LLM (ChatGPT, Gemini, Claude) or coding agent with repo/docs access.
+1. **Mode & Target AI**: Generate a prompt for an external AI (chat LLM vs. coding agent), or run the modeling pass directly in this session?
 2. **Modeling Artifact**: EARS + MoSCoW + INVEST requirements, BPMN AS-IS/TO-BE process model, or a specific diagram-as-code (Class, Sequence, ER/MER, State, or Component in Mermaid/PlantUML).
 3. **Source Material**: Course case study, stakeholder/domain notes, existing draft, or requirement IDs to trace against.
 4. **Notation and Constraints**: Required standard (EARS, ISO/IEC 25010, BPMN 2.0, Mermaid, or PlantUML) and course rubric limits.
@@ -65,7 +73,7 @@ Structure every generated prompt with an explicit separation between **# Instruc
 
 Present the final output in the user's chat language with three compact blocks:
 
-1. **Ready-to-Use Prompt**: A single fenced code block ready to copy and paste into the target AI.
+1. **Ready-to-Use Prompt (or Direct Modeling Output)**: In Prompt Mode, a single fenced code block ready to copy and paste; in Direct Session Mode, the bounded requirements/process/diagram output with `[DECISION NEEDED]` gaps preserved.
 2. **Why This Structure Works**: 2 to 3 concise bullets explaining the modeling choices (ambiguity elimination, traceability, bounded scope).
 3. **Student Verification Checklist**: 3 to 5 concrete checks the student must perform manually (resolving `[DECISION NEEDED]` items, verifying syntax rendering, checking requirement-to-model traceability).
 

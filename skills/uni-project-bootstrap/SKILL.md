@@ -1,6 +1,7 @@
 ---
 name: uni-project-bootstrap
-description: Help university IT students organize software projects from scratch and build structured prompts for external AI tools (general chats or coding agents). Use when the student is starting a coursework project, lab system, PoC, prototype, MVP, or capstone (TCC), needs to frame scope, write testable requirements and user stories, draft an AGENTS.md context file, or slice a system into incremental, verifiable prompts.
+description: Organize university IT projects from scratch with PoC/Prototype/MVP framing, testable requirements, lean AGENTS.md files, and incremental Slice plans. Use when starting coursework, labs, MVPs, or capstones (TCC) via external prompts or direct sessions.
+license: MIT
 ---
 
 # uni-project-bootstrap
@@ -10,6 +11,13 @@ Help university students studying IT turn a project idea or course brief into a 
 ## Language Adaptation Rule
 
 All skill files are written in English. In every conversation, you MUST adapt your questions, explanations, checklists, and generated prompts to the language the user writes or speaks. Use another language for the target prompt or repository file only when the user explicitly requests it, such as an English `AGENTS.md` during a Portuguese conversation.
+
+## Execution Mode
+
+Support two modes while keeping the Academic Integrity Guardrail intact in both:
+
+- **Prompt Mode** (default when the student asks for a prompt or mentions an external AI tool): produce a copy-paste prompt (or repository template like `AGENTS.md`), rationale, and verification checklist.
+- **Direct Session Mode** (when the student asks to frame the project, refine requirements, draft `AGENTS.md`, or plan Slice 1 directly here): execute that scoped step directly in this conversation using the matching `references/` rules and end with the Student Verification Checklist.
 
 ## When to Use
 
@@ -39,7 +47,7 @@ When refusing, keep the response brief and use these three steps:
 Ask only for details needed to choose the right templates:
 
 1. **Project Nature and Course Constraints**: Is this a PoC (testing one technical hypothesis), Prototype (exploring UI/workflow), or Incremental MVP (modular system)? What stack, deadlines, or grading rubric apply?
-2. **Target AI**: General chat LLM (for discovery, requirements, and architecture prompts) or coding agent with repo access (for scaffold and slice implementation prompts)?
+2. **Mode & Target AI**: Generate a prompt for an external AI (chat LLM vs. coding agent), or run this bootstrap step directly in the current session?
 3. **Current Artifacts**: Raw idea, professor's assignment brief, partial requirements, or an already initialized repository?
 4. **Immediate Milestone**: Framing scope, defining requirements/stories, drafting `AGENTS.md`, or generating the next incremental Slice prompt?
 
@@ -65,7 +73,7 @@ Apply these four rules to every generated prompt or artifact:
 
 Present the result in the user's chat language using three compact blocks:
 
-1. **Ready-to-Use Prompt (or Template Artifact)**: A single fenced code block ready to copy and paste into the target AI (or save to the repository, such as `AGENTS.md`).
+1. **Ready-to-Use Prompt or Artifact**: In Prompt Mode, a single fenced code block ready to copy and paste (or save as `AGENTS.md`); in Direct Session Mode, the bounded framing/requirements/slice output applied directly.
 2. **Why This Structure Works**: 2 to 3 concise bullets explaining the software engineering rationale (separation of concerns, bounded context, incremental verification).
 3. **Student Verification Checklist**: 3 to 5 concrete checks the student must run before moving to the next slice (for example, confirming every requirement is testable, running build/tests locally, reviewing diff boundaries, and committing the checkpoint).
 

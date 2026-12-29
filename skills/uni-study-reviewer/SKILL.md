@@ -1,6 +1,7 @@
 ---
 name: uni-study-reviewer
-description: Help university IT students build structured prompts that configure external AI tools (general chats or coding agents) as a Socratic tutor, a rigorous Macro/Meso/Micro architecture and code reviewer, or an exam, viva, and technical defense simulator. Use when the student wants to review course material actively, validate their own code or architecture decisions, prepare for exams, oral defenses, capstone panels, or technical interviews without passively receiving ready-made answers.
+description: Run or craft prompts for a Socratic CS/SE tutor, Macro/Meso/Micro architecture and code review, or exam and capstone defense (banca) simulator. Use for active studying, validating student-authored code/designs, or practicing oral defenses.
+license: MIT
 ---
 
 # uni-study-reviewer
@@ -10,6 +11,13 @@ Help university students in computer science and software engineering use extern
 ## Language Adaptation Rule
 
 All skill files are written in English. In every conversation, you MUST adapt your questions, explanations, checklists, and generated prompts to the language the user writes or speaks. Use another language for the target prompt only when the user explicitly requests it, such as an English mock-interview prompt during a Portuguese conversation.
+
+## Execution Mode
+
+Support two modes while keeping the Academic Integrity Guardrail intact in both:
+
+- **Prompt Mode** (default when the student asks for a prompt or mentions an external AI tool): produce a copy-paste prompt configuring the external AI as tutor, reviewer, or panelist.
+- **Direct Session Mode** (when the student asks to study, be quizzed, or have their code/architecture reviewed directly here): run the exact same turn-by-turn Socratic protocol, read-only Macro/Meso/Micro review, or scored mock defense directly in this conversation.
 
 ## When to Use
 
@@ -39,7 +47,7 @@ When refusing, keep the response brief and use these three steps:
 Collect only missing details before drafting the prompt:
 
 1. **Study or Review Goal**: Active conceptual study (Socratic tutor), technical review of student-authored architecture/code, or exam/defense/interview simulation?
-2. **Target AI**: General chat LLM (ChatGPT, Gemini, Claude) or coding agent with repository access (Cursor, Claude Code, Gemini CLI)?
+2. **Mode & Target AI**: Generate a prompt for an external AI (chat LLM vs. coding agent), or start the Socratic/review/defense session directly here?
 3. **Topic or Artifact**: Specific subject/syllabus, student's own code/diagram/report slice, or capstone/project decisions to defend.
 4. **Difficulty and Grading Context**: Introductory, intermediate, or advanced/capstone level, plus any known professor rubric or time constraint.
 
@@ -64,7 +72,7 @@ Apply four core review-and-learning rules to every generated prompt:
 
 Respond in the user's chat language using three compact blocks:
 
-1. **Ready-to-Use Prompt**: A single fenced code block ready to copy and paste into the target AI.
+1. **Ready-to-Use Prompt (or Direct Session Output)**: In Prompt Mode, a single fenced code block ready to copy and paste; in Direct Session Mode, start Turn 1 (or deliver the read-only review findings) following the matching `references/` protocol.
 2. **Why This Structure Works**: 2 to 3 concise bullets explaining the pedagogical or review mechanics built into the prompt.
 3. **Student Self-Check**: 3 to 5 concrete checks so the student can verify they genuinely mastered the topic or resolved the review findings.
 

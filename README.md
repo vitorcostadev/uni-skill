@@ -26,13 +26,19 @@ coursework while respecting academic integrity.
 
 The skill files are in English. In chat, use the exact language the student
 writes or speaks for explanations, checklists, and generated prompts. The
-skills decline requests to complete graded assignments, fabricate references,
-weaken test oracles, or bypass autograders, and redirect students to legitimate
-engineering workflows.
+skills support two execution modes while preserving academic integrity:
 
-Each generated prompt separates the task for the target AI (`# Instructions`)
-from the constraints it must follow (`# Guidance`). Every output includes a
-manual verification checklist and an optional Academic AI Usage Declaration.
+- **Prompt Mode** (default when targeting an external AI tool): generates a
+  copy-paste prompt separating `# Instructions` from `# Guidance`, plus a
+  rationale and manual verification checklist.
+- **Direct Session Mode** (when the student asks to run the workflow directly
+  in the current chat/IDE): applies the exact same protocol, guardrails, and
+  verification checklist directly in place without forcing copy-paste.
+
+The skills decline requests to complete graded assignments, fabricate
+references, weaken test oracles, or bypass autograders, and redirect students
+to legitimate engineering workflows. Every output includes a manual
+verification checklist and an optional Academic AI Usage Declaration.
 
 ## Included Skills
 
@@ -63,16 +69,22 @@ Install a curated subset or the full pack with `--profile`:
 - **`core`**: `uni-prompt-architect`, `uni-project-bootstrap`, `uni-study-reviewer`
 - **`dev`**: `uni-prompt-architect`, `uni-project-bootstrap`, `uni-study-reviewer`, `uni-test-harness`, `uni-debug-coach`, `uni-req-modeling`
 - **`research`**: `uni-prompt-architect`, `uni-lit-research`, `uni-study-reviewer`
+- **`tcc`**: `uni-prompt-architect`, `uni-lit-research`, `uni-req-modeling`, `uni-project-bootstrap`, `uni-study-reviewer`
 - **`all`**: all 7 skills in `skills/`
 
-Available `--target` presets: `copilot` (`.github/skills`), `antigravity` (`.agent/skills`), `windsurf` (`.windsurf/skills`), `cursor` (`.cursor/skills`), `claude` (`.claude/skills`), `gemini` (`.gemini/skills`), `codex` (`.codex/skills`), `agent` (`.agent/skills`).
+Available `--target` presets: `agents` (`.agents/skills`), `copilot` (`.github/skills`), `antigravity` (`.agent/skills`), `windsurf` (`.windsurf/skills`), `cursor` (`.cursor/skills`), `claude` (`.claude/skills`), `gemini` (`.gemini/skills`), `codex` (`.codex/skills`), `agent` (`.agent/skills`).
+
+Add `--global` (`-g`) to install into your user home directory (for example, `~/.agents/skills`, `~/.cursor/skills`, `~/.claude/skills`, `~/.gemini/config/skills`), `--dry-run` to preview changes without writing files, or `--version` (`-v`) to print the package version.
 
 ```bash
-# GitHub Copilot + dev profile
+# GitHub Copilot + dev profile (project-level)
 npx github:vitorcostadev/uni-skill init --target copilot --profile dev
 
-# Antigravity + all skills
-npx github:vitorcostadev/uni-skill init --target antigravity --profile all
+# Universal .agents/skills + TCC profile (global user-level)
+npx github:vitorcostadev/uni-skill init --target agents --profile tcc --global
+
+# Antigravity + all skills (preview first with --dry-run)
+npx github:vitorcostadev/uni-skill init --target antigravity --profile all --dry-run
 
 # Windsurf + core profile
 npx github:vitorcostadev/uni-skill init --target windsurf --profile core
@@ -81,7 +93,7 @@ npx github:vitorcostadev/uni-skill init --target windsurf --profile core
 npx github:vitorcostadev/uni-skill init --target cursor --skills uni-prompt-architect,uni-debug-coach
 
 # Custom directory + research profile
-npx github:vitorcostadev/uni-skill init --dir .agent/skills --profile research --force
+npx github:vitorcostadev/uni-skill init --dir .agents/skills --profile research --force
 ```
 
 To list all available skills and profiles:

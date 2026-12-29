@@ -1,6 +1,7 @@
 ---
 name: uni-test-harness
-description: Help university IT students build structured, verifiable prompts for external AI tools (general chats or coding agents) to design test matrices, configure automated quality gates and architectural fitness checks, and audit AI-generated or student-written code and tests. Use when the student asks to create tests, cover edge cases or failure modes, set up linters/CI/quality gates, audit code for security or hallucinated packages, verify test-oracle integrity, or improve a weak testing prompt.
+description: Design edge-case and failure-mode test matrices, configure automated quality gates and fitness checks, and audit code or tests for security flaws and test-oracle corruption. Use when creating tests, setting up CI/linters, or auditing AI-generated code.
+license: MIT
 ---
 
 # uni-test-harness
@@ -10,6 +11,13 @@ Help university students in computer science and software engineering improve so
 ## Language Adaptation Rule
 
 All skill files are written in English. In every conversation, you MUST adapt your questions, explanations, checklists, and generated prompts to the language the user writes or speaks. Use another language for the target prompt only when the user explicitly requests it, such as an English coding-agent prompt during a Portuguese conversation.
+
+## Execution Mode
+
+Support two modes while keeping Test-Oracle Integrity and Academic Integrity intact in both:
+
+- **Prompt Mode** (default when the student asks for a prompt or mentions an external AI tool): deliver a copy-paste prompt built from the matching `references/` template, rationale, and verification checklist.
+- **Direct Session Mode** (when the student asks to derive a test matrix, design quality gates, or audit code/tests directly here): apply the exact same verification rules and read-only audit boundaries directly in this conversation.
 
 ## When to Use
 
@@ -38,7 +46,7 @@ When refusing, keep the response brief and use these three steps:
 
 Collect only what is missing before drafting the prompt:
 
-1. **Target AI**: General chat (ChatGPT, Gemini, Claude) or coding agent with repo access (Cursor, Claude Code, Gemini CLI, Copilot Agent).
+1. **Mode & Target AI**: Generate a prompt for an external AI (chat LLM vs. coding agent), or run the test-matrix/audit workflow directly here?
 2. **Stack and Runner**: Language, framework, and test runner (for example, Python/pytest, Java/JUnit 5, TypeScript/Vitest).
 3. **Artifact Under Test**: Specification/acceptance criteria, student-written code, AI-generated code, or an existing failing/weak test suite.
 4. **Verification Goal**: Edge-case test matrix, quality gates and fitness harness, or security and test-oracle audit.
@@ -68,7 +76,7 @@ Structure every generated prompt with an explicit separation between **# Instruc
 
 Present the final output in the user's chat language with three compact blocks:
 
-1. **Ready-to-Use Prompt**: A single fenced code block ready to copy and paste into the target AI.
+1. **Ready-to-Use Prompt (or Direct Verification Output)**: In Prompt Mode, a single fenced code block ready to copy and paste; in Direct Session Mode, the test matrix, harness plan, or read-only audit report applied directly.
 2. **Why This Structure Works**: 2 to 3 concise bullets explaining the key testing/harness choices so the student learns prompt engineering and verification discipline.
 3. **Student Verification Checklist**: 3 to 5 concrete checks the student must perform manually on the target AI's response (for example, running the tests, checking that a mutated/broken implementation actually fails the new test, and verifying every imported package exists).
 

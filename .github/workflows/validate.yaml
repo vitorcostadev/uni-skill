@@ -25,7 +25,10 @@ jobs:
 
       - name: Smoke-test CLI list and profile installs
         run: |
+          node bin/cli.mjs --version
           node bin/cli.mjs list
+          node bin/cli.mjs init --dir /tmp/ci-uni-skills-dry --profile tcc --dry-run
+          test ! -d /tmp/ci-uni-skills-dry
           node bin/cli.mjs init --dir /tmp/ci-uni-skills-all --profile all --force
           test -f /tmp/ci-uni-skills-all/uni-prompt-architect/SKILL.md
           test -f /tmp/ci-uni-skills-all/uni-project-bootstrap/SKILL.md
@@ -34,6 +37,9 @@ jobs:
           test -f /tmp/ci-uni-skills-all/uni-lit-research/SKILL.md
           test -f /tmp/ci-uni-skills-all/uni-test-harness/SKILL.md
           test -f /tmp/ci-uni-skills-all/uni-debug-coach/SKILL.md
+          node bin/cli.mjs init --dir /tmp/ci-uni-skills-tcc --profile tcc --force
+          test -f /tmp/ci-uni-skills-tcc/uni-lit-research/SKILL.md
+          test -f /tmp/ci-uni-skills-tcc/uni-req-modeling/SKILL.md
           node bin/cli.mjs init --dir /tmp/ci-uni-skills-core --profile core --force
           test -f /tmp/ci-uni-skills-core/uni-prompt-architect/SKILL.md
           test -f /tmp/ci-uni-skills-core/uni-project-bootstrap/SKILL.md

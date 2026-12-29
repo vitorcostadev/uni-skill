@@ -1,6 +1,7 @@
 ---
 name: uni-debug-coach
-description: Help university IT students build structured, evidence-first prompts for external AI tools (general chats or coding agents) to isolate Minimal Reproducible Examples (MREs), diagnose root causes from stack traces, logs, and runtime failures, and plan minimal reversible patches. Use when the student asks to debug a bug, investigate an error or crash, analyze logs or stack traces, narrow down a failing test, or fix a defect without breaking other behavior.
+description: Isolate Minimal Reproducible Examples (MREs), form read-only root-cause hypotheses from stack traces/logs, and plan minimal reversible red-to-green patches. Use when debugging bugs, crashes, flaky runs, or failing tests without blind patching.
+license: MIT
 ---
 
 # uni-debug-coach
@@ -10,6 +11,13 @@ Help university students in computer science and software engineering debug runt
 ## Language Adaptation Rule
 
 All skill files are written in English. In every conversation, you MUST adapt your questions, explanations, checklists, and generated prompts to the language the user writes or speaks. Use another language for the target prompt only when the user explicitly requests it, such as an English coding-agent prompt during a Portuguese conversation.
+
+## Execution Mode
+
+Support two modes while keeping No Blind Patching and Academic Integrity intact in both:
+
+- **Prompt Mode** (default when the student asks for a prompt or mentions an external AI tool): deliver a copy-paste prompt built from the matching `references/` template, rationale, and verification checklist.
+- **Direct Session Mode** (when the student asks to isolate an MRE, diagnose a trace, or plan a minimal patch directly here): apply the exact same evidence-first, read-only diagnosis and red-to-green patching rules directly in this conversation.
 
 ## When to Use (and Boundary with `uni-test-harness`)
 
@@ -37,7 +45,7 @@ When refusing, keep the response brief and use these three steps:
 
 Collect only what is missing before drafting the prompt:
 
-1. **Target AI**: General chat (ChatGPT, Gemini, Claude) or coding agent with repo access (Cursor, Claude Code, Gemini CLI, Copilot Agent).
+1. **Mode & Target AI**: Generate a prompt for an external AI (chat LLM vs. coding agent), or run the debugging stage directly here?
 2. **Stack and Environment**: Language, framework, runtime version, and how the code is executed (CLI, test runner, container, browser).
 3. **Failure Evidence**: Exact error message, stack trace, log snippet, or observed vs. expected output.
 4. **Debugging Goal**: Isolate an MRE, diagnose the root cause, or plan and verify a safe patch.
@@ -67,7 +75,7 @@ Structure every generated prompt with an explicit separation between **# Instruc
 
 Present the final output in the user's chat language with three compact blocks:
 
-1. **Ready-to-Use Prompt**: A single fenced code block ready to copy and paste into the target AI.
+1. **Ready-to-Use Prompt (or Direct Debugging Output)**: In Prompt Mode, a single fenced code block ready to copy and paste; in Direct Session Mode, the MRE plan, ranked root-cause hypotheses, or minimal red-to-green patch plan applied directly.
 2. **Why This Structure Works**: 2 to 3 concise bullets explaining the debugging choices so the student learns systematic fault isolation.
 3. **Student Verification Checklist**: 3 to 5 concrete checks the student must perform manually on the target AI's output (for example, reproducing the failure before patching, verifying the root cause explanation, and running the full test suite).
 

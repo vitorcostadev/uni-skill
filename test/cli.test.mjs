@@ -29,10 +29,11 @@ function makeTempDir(prefix) {
   return dir;
 }
 
-function runCli(args, cwd = REPO_ROOT) {
+function runCli(args, cwd = REPO_ROOT, extraEnv = {}) {
   try {
     const stdout = execFileSync(process.execPath, [CLI_PATH, ...args], {
       cwd,
+      env: { ...process.env, ...extraEnv },
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -67,9 +68,75 @@ describe("uni-prompt-skills CLI", () => {
     for (const skill of ALL_SKILLS) {
       assert.match(result.stdout, new RegExp(`- ${skill}\\b`));
     }
-    for (const profile of ["core", "dev", "research", "all"]) {
+    for (const profile of ["core", "dev", "research", "tcc", "all"]) {
       assert.match(result.stdout, new RegExp(`- ${profile}:`));
     }
+  });
+
+  it("supports --version and -v", () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"));
+    const longFlag = runCli(["--version"]);
+    assert.equal(longFlag.status, 0);
+    assert.equal(longFlag.stdout.trim(), pkg.version);
+
+    const shortFlag = runCli(["-v"]);
+    assert.equal(shortFlag.status, 0);
+    assert.equal(shortFlag.stdout.trim(), pkg.version);
+  });
+
+  it("init --profile tcc installs exactly the 5 TCC skills", () => {
+    const dest = path.join(makeTempDir("uni-tcc-"), "skills");
+    const result = runCli(["init", "--dir", dest, "--profile", "tcc", "--force"]);
+    assert.equal(result.status, 0);
+    assert.deepEqual(installedSkillDirs(dest), [
+      "uni-lit-research",
+      "uni-project-bootstrap",
+      "uni-prompt-architect",
+      "uni-req-modeling",
+      "uni-study-reviewer",
+    ]);
+  });
+
+  it("init --target agents installs into .agents/skills", () => {
+    const cwd = makeTempDir("uni-agents-");
+    const result = runCli(
+      ["init", "--target", "agents", "--skills", "uni-prompt-architect", "--force"],
+      cwd
+    );
+    assert.equal(result.status, 0);
+    const expectedFile = path.join(cwd, ".agents", "skills", "uni-prompt-architect", "SKILL.md");
+    assert.equal(fs.existsSync(expectedFile), true);
+  });
+
+  it("init --global installs into the home directory preset", () => {
+    const fakeHome = makeTempDir("uni-home-");
+    const result = runCli(
+      ["init", "--target", "antigravity", "--profile", "core", "--global", "--force"],
+      REPO_ROOT,
+      { HOME: fakeHome, USERPROFILE: fakeHome }
+    );
+    assert.equal(result.status, 0);
+    const dest = path.join(fakeHome, ".gemini", "config", "skills");
+    assert.deepEqual(installedSkillDirs(dest), [
+      "uni-project-bootstrap",
+      "uni-prompt-architect",
+      "uni-study-reviewer",
+    ]);
+  });
+
+  it("init --dry-run previews installation without writing files", () => {
+    const dest = path.join(makeTempDir("uni-dryrun-"), "skills");
+    const result = runCli(["init", "--dir", dest, "--profile", "core", "--dry-run"]);
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /\[dry-run\] Would install: uni-prompt-architect/);
+    assert.equal(fs.existsSync(dest), false);
+  });
+
+  it("rejects combining --global with --dir", () => {
+    const dest = path.join(makeTempDir("uni-global-conflict-"), "skills");
+    const result = runCli(["init", "--global", "--dir", dest, "--profile", "core"]);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /mutually exclusive/);
   });
 
   it("init --profile core installs exactly the 3 core skills", () => {

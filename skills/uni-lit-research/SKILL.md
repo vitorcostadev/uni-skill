@@ -1,6 +1,7 @@
 ---
 name: uni-lit-research
-description: Help university IT students build structured, anti-hallucination prompts for external AI tools to design academic search strings, define inclusion/exclusion protocols, synthesize comparison matrices from student-collected papers, and critique empirical methodologies or threats to validity. Use when the student is doing literature reviews, related work sections, scientific initiation, or capstone (TCC) research and wants to use AI rigorously without fabricating citations.
+description: Design reproducible academic search strings, inclusion/exclusion protocols, closed-world paper comparison matrices, and methodology critiques with zero citation fabrication. Use for literature reviews, related work, or capstone (TCC) research.
+license: MIT
 ---
 
 # uni-lit-research
@@ -10,6 +11,13 @@ Help university students in computer science and software engineering use extern
 ## Language Adaptation Rule
 
 All skill files are written in English. In every conversation, you MUST adapt your questions, explanations, checklists, and generated prompts to the language the user writes or speaks. Use English keywords in CS/SE database searches (ACM Digital Library, IEEE Xplore, Scopus, Web of Science, ScienceDirect, arXiv), even when the conversation is in another language. Add local-language terms only when the student is targeting regional venues.
+
+## Execution Mode
+
+Support two modes while keeping Zero Citation Fabrication and Closed-World Grounding intact in both:
+
+- **Prompt Mode** (default when the student asks for a prompt or mentions an external AI tool): deliver a copy-paste prompt built from the matching `references/` template, rationale, and verification checklist.
+- **Direct Session Mode** (when the student asks to build search strings, code supplied papers, or critique a provided paper directly here): execute the exact same closed-world protocol directly in this conversation without inventing any citations.
 
 ## When to Use
 
@@ -41,7 +49,7 @@ Ask only for details needed to draft the prompt:
 1. **Research Stage**: Designing search strategy/strings, comparing student-collected papers, or critiquing methodology and evaluation rigor?
 2. **Research Topic and RQs**: Core problem, domain (for example, software testing, microservices, AI-assisted development), and draft Research Questions if available.
 3. **Target Databases or Collected Corpus**: Which academic databases the student will search, OR how many real papers/excerpts the student will paste or upload into the target AI.
-4. **Academic Artifact**: Course seminar, scientific initiation, systematic mapping/SLR, or capstone (TCC) related work.
+4. **Mode & Academic Artifact**: Generate a prompt for an external AI or execute directly here? Specify the artifact (course seminar, scientific initiation, systematic mapping/SLR, or capstone/TCC related work).
 
 ### Step 2: Load the Relevant Reference Template
 
@@ -64,7 +72,7 @@ Enforce four strict research-integrity rules in every generated prompt:
 
 Respond in the user's chat language using three compact blocks:
 
-1. **Ready-to-Use Prompt**: A single fenced code block ready to copy and paste into the target AI.
+1. **Ready-to-Use Prompt (or Direct Research Output)**: In Prompt Mode, a single fenced code block ready to copy and paste; in Direct Session Mode, the bounded search strategy, closed-world matrix, or methodology critique applied directly.
 2. **Why This Structure Works**: 2 to 3 concise bullets explaining the research methodology and anti-hallucination safeguards built into the prompt.
 3. **Student Verification Checklist**: 3 to 5 concrete checks the student must run manually (such as executing the search string on ACM/IEEE/Scopus, checking every DOI directly, and verifying quoted metrics against the original PDF).
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import readline from "node:readline/promises";
@@ -10,8 +11,13 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PACKAGE_ROOT = path.resolve(__dirname, "..");
 const SKILLS_SOURCE_DIR = path.join(PACKAGE_ROOT, "skills");
+const PACKAGE_JSON = JSON.parse(
+  fs.readFileSync(path.join(PACKAGE_ROOT, "package.json"), "utf8")
+);
+export const PACKAGE_VERSION = PACKAGE_JSON.version;
 
 export const TARGET_PRESETS = {
+  agents: ".agents/skills",
   agent: ".agent/skills",
   antigravity: ".agent/skills",
   claude: ".claude/skills",
@@ -20,6 +26,18 @@ export const TARGET_PRESETS = {
   gemini: ".gemini/skills",
   codex: ".codex/skills",
   windsurf: ".windsurf/skills",
+};
+
+export const GLOBAL_TARGET_PRESETS = {
+  agents: ".agents/skills",
+  agent: ".agent/skills",
+  antigravity: path.join(".gemini", "config", "skills"),
+  claude: ".claude/skills",
+  cursor: ".cursor/skills",
+  copilot: ".copilot/skills",
+  gemini: ".gemini/skills",
+  codex: ".codex/skills",
+  windsurf: path.join(".codeium", "windsurf", "skills"),
 };
 
 export const SKILL_PROFILES = {
@@ -33,6 +51,13 @@ export const SKILL_PROFILES = {
     "uni-req-modeling",
   ],
   research: ["uni-prompt-architect", "uni-lit-research", "uni-study-reviewer"],
+  tcc: [
+    "uni-prompt-architect",
+    "uni-lit-research",
+    "uni-req-modeling",
+    "uni-project-bootstrap",
+    "uni-study-reviewer",
+  ],
   all: null,
 };
 
@@ -62,26 +87,31 @@ export function resolveProfileSkills(profileName, availableSkills) {
 
 function printHelp() {
   console.log(`
-uni-prompt-skills - Install university prompt-architect skills
+uni-prompt-skills v${PACKAGE_VERSION} - Install university prompt-architect skills
 
 Usage:
-  npx uni-prompt-skills init [options]
-  npx uni-prompt-skills list
-  npx uni-prompt-skills --help
+  npx github:vitorcostadev/uni-skill init [options]
+  npx github:vitorcostadev/uni-skill list
+  npx github:vitorcostadev/uni-skill --version
+  npx github:vitorcostadev/uni-skill --help
 
 Options:
   --target <preset>   Target tool preset: ${Object.keys(TARGET_PRESETS).join(", ")}
-  --dir <path>        Custom destination directory (overrides --target)
+  -g, --global        Install into the user's home skills directory for the chosen --target
+  --dir <path>        Custom destination directory (overrides --target; mutually exclusive with --global)
   --profile <name>    Install a curated profile: ${Object.keys(SKILL_PROFILES).join(", ")}
   --skills <list>     "all" or comma-separated skill names (mutually exclusive with --profile)
+  --dry-run           Preview what would be installed without writing any files
   --force             Overwrite existing installed skills without asking
+  -v, --version       Show package version
   -h, --help          Show this help message
 
 Examples:
-  npx uni-prompt-skills init
-  npx uni-prompt-skills init --target cursor --profile dev
-  npx uni-prompt-skills init --target copilot --profile core --force
-  npx uni-prompt-skills init --dir .agent/skills --skills uni-prompt-architect,uni-test-harness
+  npx github:vitorcostadev/uni-skill init
+  npx github:vitorcostadev/uni-skill init --target cursor --profile dev
+  npx github:vitorcostadev/uni-skill init --target agents --profile tcc --global
+  npx github:vitorcostadev/uni-skill init --target copilot --profile core --dry-run
+  npx github:vitorcostadev/uni-skill init --dir .agents/skills --skills uni-prompt-architect,uni-test-harness
 `);
 }
 
@@ -94,7 +124,10 @@ export function parseArgs(argv) {
     dir: null,
     profile: null,
     skills: null,
+    global: false,
+    dryRun: false,
     force: false,
+    version: false,
     help: false,
   };
 
@@ -105,6 +138,21 @@ export function parseArgs(argv) {
 
     if (token === "-h" || token === "--help") {
       args.help = true;
+      continue;
+    }
+
+    if (token === "-v" || token === "--version") {
+      args.version = true;
+      continue;
+    }
+
+    if (token === "-g" || token === "--global") {
+      args.global = true;
+      continue;
+    }
+
+    if (token === "--dry-run") {
+      args.dryRun = true;
       continue;
     }
 
@@ -160,40 +208,53 @@ async function promptForOptions(args, availableSkills) {
     );
   }
 
+  if (args.global && args.dir) {
+    throw new Error(
+      'Options "--global" and "--dir" are mutually exclusive. Use --global with --target, or pass a custom path via --dir.'
+    );
+  }
+
+  const presetMap = args.global ? GLOBAL_TARGET_PRESETS : TARGET_PRESETS;
+  const baseDir = args.global ? os.homedir() : process.cwd();
+
   const rl = readline.createInterface({ input, output });
   try {
     let destinationDir = args.dir;
 
     if (!destinationDir && args.target) {
-      if (!Object.hasOwn(TARGET_PRESETS, args.target)) {
+      if (!Object.hasOwn(presetMap, args.target)) {
         throw new Error(
-          `Unknown target "${args.target}". Valid presets: ${Object.keys(TARGET_PRESETS).join(", ")}`
+          `Unknown target "${args.target}". Valid presets: ${Object.keys(presetMap).join(", ")}`
         );
       }
-      destinationDir = TARGET_PRESETS[args.target];
+      destinationDir = presetMap[args.target];
     }
 
     if (!destinationDir) {
-      console.log("\nChoose target skills directory:");
-      const presetEntries = Object.entries(TARGET_PRESETS);
+      const scopeLabel = args.global ? "global (~)" : "project";
+      console.log(`\nChoose ${scopeLabel} target skills directory:`);
+      const presetEntries = Object.entries(presetMap);
       presetEntries.forEach(([key, relPath], index) => {
-        console.log(`  ${index + 1}. ${key} (${relPath})`);
+        const displayPath = args.global ? `~/${relPath.replace(/\\/g, "/")}` : relPath;
+        console.log(`  ${index + 1}. ${key} (${displayPath})`);
       });
-      console.log(`  ${presetEntries.length + 1}. custom path`);
+      if (!args.global) {
+        console.log(`  ${presetEntries.length + 1}. custom path`);
+      }
 
       const answer = (await rl.question("\nSelection [1]: ")).trim() || "1";
       const choice = Number.parseInt(answer, 10);
 
       if (choice >= 1 && choice <= presetEntries.length) {
         destinationDir = presetEntries[choice - 1][1];
-      } else if (choice === presetEntries.length + 1) {
+      } else if (!args.global && choice === presetEntries.length + 1) {
         const custom = (await rl.question("Enter relative or absolute path: ")).trim();
         if (!custom) {
           throw new Error("Destination path cannot be empty.");
         }
         destinationDir = custom;
-      } else if (Object.hasOwn(TARGET_PRESETS, answer)) {
-        destinationDir = TARGET_PRESETS[answer];
+      } else if (Object.hasOwn(presetMap, answer)) {
+        destinationDir = presetMap[answer];
       } else {
         throw new Error(`Invalid selection: ${answer}`);
       }
@@ -250,7 +311,7 @@ async function promptForOptions(args, availableSkills) {
     }
 
     return {
-      destinationDir: path.resolve(process.cwd(), destinationDir),
+      destinationDir: path.resolve(baseDir, destinationDir),
       selectedSkills: [...new Set(selectedSkills)],
       rl,
     };
@@ -270,6 +331,25 @@ async function runInit(args) {
   const { destinationDir, selectedSkills, rl } = await promptForOptions(args, availableSkills);
 
   try {
+    if (args.dryRun) {
+      console.log(`[dry-run] Target directory: ${destinationDir}`);
+      for (const skillName of selectedSkills) {
+        const dest = path.join(destinationDir, skillName);
+        if (fs.existsSync(dest)) {
+          const action = args.force
+            ? "Would overwrite"
+            : "Exists (would prompt to overwrite)";
+          console.log(`[dry-run] ${action}: ${skillName} -> ${dest}`);
+        } else {
+          console.log(`[dry-run] Would install: ${skillName} -> ${dest}`);
+        }
+      }
+      console.log(
+        `\n[dry-run] No files were modified. ${selectedSkills.length} skill(s) planned for ${destinationDir}`
+      );
+      return;
+    }
+
     fs.mkdirSync(destinationDir, { recursive: true });
 
     let installedCount = 0;
@@ -293,7 +373,8 @@ async function runInit(args) {
       }
 
       fs.cpSync(src, dest, { recursive: true });
-      console.log(`Installed: ${skillName} -> ${path.relative(process.cwd(), dest) || dest}`);
+      const displayDest = args.global ? dest : path.relative(process.cwd(), dest) || dest;
+      console.log(`Installed: ${skillName} -> ${displayDest}`);
       installedCount += 1;
     }
 
@@ -320,6 +401,11 @@ async function main() {
 
   if (args.help) {
     printHelp();
+    return;
+  }
+
+  if (args.version) {
+    console.log(PACKAGE_VERSION);
     return;
   }
 
