@@ -1,6 +1,6 @@
 {
   "name": "uni-prompt-skills",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Agent skills pack helping IT students craft rigorous, verifiable prompts for external AI tools.",
   "type": "module",
   "bin": {

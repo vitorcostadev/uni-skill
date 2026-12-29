@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-29
+
+### Added
+- Dual execution mode (**Prompt Mode** vs. **Direct Session Mode**) across all 7 skills while keeping Academic Integrity Guardrails and verification checklists intact.
+- New CLI features in `bin/cli.mjs`: `--global` / `-g` user-level installation presets (`GLOBAL_TARGET_PRESETS`), universal `agents` (`.agents/skills`) target preset, `--dry-run`, `--version` / `-v`, `--option=value` syntax, and the `tcc` profile (`uni-prompt-architect`, `uni-lit-research`, `uni-req-modeling`, `uni-project-bootstrap`, `uni-study-reviewer`).
+- Behavioral evaluation suite in `evals/scenarios.json` and `evals/README.md` (12 scenarios covering routing, boundary disambiguation, dual-mode, language adaptation, and adversarial academic-integrity tests), structurally validated by `scripts/validate-skills.mjs`.
+- Worked *Before -> Diagnosis -> After* calibration example in `skills/uni-prompt-architect/references/prompt-blueprint.md`.
+- Team / group-project parallel-slice coordination guidance in `skills/uni-project-bootstrap/references/slice-prompt-template.md`.
+
+### Changed
+- Tightened all 7 `SKILL.md` frontmatter `description` fields to <= 300 chars for Tier 1 context budget efficiency and added `license: MIT` per the `agentskills.io` specification.
+- Expanded `scripts/validate-skills.mjs` to validate `references/*.md` (code fences, `# Instructions` / `# Guidance` blueprint sections, em-dash warnings), warn on `description` > 300 chars, and validate `evals/scenarios.json`.
+- Expanded `test/cli.test.mjs` to 16 automated tests and updated `.github/workflows/validate.yaml` and `README.md`.
+
+### Fixed
+- Hardened `parseArgs` in `bin/cli.mjs` to reject missing option values (including flag-swallowing like `--target --force`), unknown flags, and unexpected positional arguments.
+- Fixed minor inconsistencies across skills and references (double bullet in `uni-prompt-architect`, em-dash in `methodology-critique-prompt.md`, plain-text `O(n log n)` in `anti-ambiguity-checklist.md`, consistent `# Instructions` / `# Guidance` notation, and consistent AI Usage Declaration offers).
+
 ## [2.0.0] - 2026-12-27
 
 ### Added
