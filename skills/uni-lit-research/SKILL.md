@@ -68,6 +68,8 @@ Respond in the user's chat language using three compact blocks:
 2. **Why This Structure Works**: 2 to 3 concise bullets explaining the research methodology and anti-hallucination safeguards built into the prompt.
 3. **Student Verification Checklist**: 3 to 5 concrete checks the student must run manually (such as executing the search string on ACM/IEEE/Scopus, checking every DOI directly, and verifying quoted metrics against the original PDF).
 
+If the course requires documenting AI assistance, offer to draft a brief **AI Usage Declaration**.
+
 ## Gotchas
 
 - **Memory-based bibliography requests**: Chat LLMs may add "related papers you might also read" from memory, even after a warning. Explicitly forbid unprovided citations in `# Guidance`.

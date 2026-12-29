@@ -172,4 +172,37 @@ describe("uni-prompt-skills CLI", () => {
     assert.notEqual(unknownSkill.status, 0);
     assert.match(unknownSkill.stderr, /Unknown skill\(s\): nonexistent-skill/);
   });
+
+  it("rejects missing option values, unknown flags, and unexpected positional arguments", () => {
+    const missingAtEnd = runCli(["init", "--target"]);
+    assert.notEqual(missingAtEnd.status, 0);
+    assert.match(missingAtEnd.stderr, /Option "--target" requires a value/);
+
+    const missingBeforeFlag = runCli(["init", "--target", "--force"]);
+    assert.notEqual(missingBeforeFlag.status, 0);
+    assert.match(missingBeforeFlag.stderr, /Option "--target" requires a value/);
+
+    const emptyEquals = runCli(["init", "--profile="]);
+    assert.notEqual(emptyEquals.status, 0);
+    assert.match(emptyEquals.stderr, /Option "--profile" requires a value/);
+
+    const unknownFlag = runCli(["init", "--profle", "core"]);
+    assert.notEqual(unknownFlag.status, 0);
+    assert.match(unknownFlag.stderr, /Unknown option "--profle"/);
+
+    const extraPositional = runCli(["init", "unexpected-arg"]);
+    assert.notEqual(extraPositional.status, 0);
+    assert.match(extraPositional.stderr, /Unexpected argument "unexpected-arg"/);
+  });
+
+  it("supports --option=value syntax", () => {
+    const dest = path.join(makeTempDir("uni-equals-"), "skills");
+    const result = runCli(["init", `--dir=${dest}`, "--profile=core", "--force"]);
+    assert.equal(result.status, 0);
+    assert.deepEqual(installedSkillDirs(dest), [
+      "uni-project-bootstrap",
+      "uni-prompt-architect",
+      "uni-study-reviewer",
+    ]);
+  });
 });

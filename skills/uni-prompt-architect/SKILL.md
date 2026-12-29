@@ -66,7 +66,7 @@ Ask only for details needed to shape the prompt:
 
 Read the matching templates in `references/` before writing the final prompt:
 
-- - Use `references/prompt-blueprint.md` to structure a new prompt or diagnose a weak one.
+- Use `references/prompt-blueprint.md` to structure a new prompt or diagnose a weak one.
 - Check every draft against `references/anti-ambiguity-checklist.md` before presenting it.
 - Use `references/ai-usage-declaration.md` when the student needs to document AI use for a course submission.
 
@@ -74,7 +74,7 @@ Read the matching templates in `references/` before writing the final prompt:
 
 Apply four core prompt-engineering rules:
 
-- **Separate Instructions from Guidance**: Put *what* the target AI must execute under `Instructions` and put *strict rules, boundaries, and prohibitions* under `Guidance`.
+- **Separate Instructions from Guidance**: Put *what* the target AI must execute under `# Instructions` and put *strict rules, boundaries, and prohibitions* under `# Guidance`.
 - **Minimal Context**: Include only the necessary problem statement, constraints, stack, or slice of work. Warn the student against dumping uncurated repositories or entire assignment PDFs into a single prompt.
 - **Anti-Ambiguity Pass**: Replace vague adjectives ("clean", "fast", "good", "complete", "user-friendly") with observable criteria, explicit formats, and measurable constraints.
 - **Anti-Hallucination & Verification**: Require the target AI to state assumptions, flag missing information instead of guessing, avoid inventing APIs or citations, and provide concrete verification steps.

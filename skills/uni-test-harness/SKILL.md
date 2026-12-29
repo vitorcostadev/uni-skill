@@ -53,7 +53,7 @@ Read the matching template in `references/` before writing the prompt:
 
 ### Step 3: Assemble the Target Prompt
 
-Structure every generated prompt with an explicit separation between **Instructions** (what the target AI must execute) and **Guidance** (strict constraints it must obey):
+Structure every generated prompt with an explicit separation between **# Instructions** (what the target AI must execute) and **# Guidance** (strict constraints it must obey):
 
 - **Role and Scope**: Narrow the target AI to a specific verification task and bounded file/module slice.
 - **Minimal Context**: Include only the contract, acceptance criteria, stack, or relevant code slice. Avoid dumping an entire repository into a chat prompt.

@@ -17,7 +17,7 @@ Act as a demanding ACM/IEEE Software Engineering Program Committee Reviewer eval
 # Context
 - Why I am reading this paper: [e.g., Seminar critique / Baseline for my capstone / Deciding whether to adopt its technique]
 - Supplied paper text / sections:
-  [PASTE OR ATTACH PAPER — ESPECIALLY RESEARCH QUESTIONS, METHODOLOGY, EVALUATION SETUP, METRICS, RESULTS, AND THREATS TO VALIDITY]
+  [PASTE OR ATTACH PAPER - ESPECIALLY RESEARCH QUESTIONS, METHODOLOGY, EVALUATION SETUP, METRICS, RESULTS, AND THREATS TO VALIDITY]
 
 # Instructions
 Critique ONLY the supplied paper across five concrete axes:

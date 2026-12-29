@@ -85,9 +85,11 @@ Examples:
 `);
 }
 
-function parseArgs(argv) {
+const VALUE_OPTIONS = new Set(["--target", "--dir", "--profile", "--skills"]);
+
+export function parseArgs(argv) {
   const args = {
-    command: argv[0] && !argv[0].startsWith("-") ? argv[0] : "init",
+    command: "init",
     target: null,
     dir: null,
     profile: null,
@@ -96,21 +98,56 @@ function parseArgs(argv) {
     help: false,
   };
 
+  let commandSet = false;
+
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
+
     if (token === "-h" || token === "--help") {
       args.help = true;
-    } else if (token === "--force") {
-      args.force = true;
-    } else if (token === "--target" && argv[i + 1]) {
-      args.target = argv[++i];
-    } else if (token === "--dir" && argv[i + 1]) {
-      args.dir = argv[++i];
-    } else if (token === "--profile" && argv[i + 1]) {
-      args.profile = argv[++i];
-    } else if (token === "--skills" && argv[i + 1]) {
-      args.skills = argv[++i];
+      continue;
     }
+
+    if (token === "--force") {
+      args.force = true;
+      continue;
+    }
+
+    if (token.startsWith("--") && token.includes("=")) {
+      const eqIndex = token.indexOf("=");
+      const flag = token.slice(0, eqIndex);
+      const value = token.slice(eqIndex + 1);
+      if (!VALUE_OPTIONS.has(flag)) {
+        throw new Error(`Unknown option "${flag}". Run with --help to see valid options.`);
+      }
+      if (!value) {
+        throw new Error(`Option "${flag}" requires a value.`);
+      }
+      args[flag.slice(2)] = value;
+      continue;
+    }
+
+    if (VALUE_OPTIONS.has(token)) {
+      const next = argv[i + 1];
+      if (!next || next.startsWith("-")) {
+        throw new Error(`Option "${token}" requires a value.`);
+      }
+      args[token.slice(2)] = next;
+      i += 1;
+      continue;
+    }
+
+    if (token.startsWith("-")) {
+      throw new Error(`Unknown option "${token}". Run with --help to see valid options.`);
+    }
+
+    if (!commandSet) {
+      args.command = token;
+      commandSet = true;
+      continue;
+    }
+
+    throw new Error(`Unexpected argument "${token}". Run with --help to see usage.`);
   }
 
   return args;

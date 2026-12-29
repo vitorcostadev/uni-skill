@@ -69,6 +69,8 @@ Present the result in the user's chat language using three compact blocks:
 2. **Why This Structure Works**: 2 to 3 concise bullets explaining the software engineering rationale (separation of concerns, bounded context, incremental verification).
 3. **Student Verification Checklist**: 3 to 5 concrete checks the student must run before moving to the next slice (for example, confirming every requirement is testable, running build/tests locally, reviewing diff boundaries, and committing the checkpoint).
 
+If the course requires documenting AI assistance, offer to draft a brief **AI Usage Declaration**.
+
 ## Gotchas
 
 - **Scope creep in Slice 1**: Students often try to pack auth, full CRUD, external APIs, and UI polish into the first prompt. Force Slice 1 to be a minimal, compiling, tested foundation.

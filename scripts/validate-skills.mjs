@@ -99,6 +99,10 @@ function validateSkill(skillDirName) {
     fail(`[${skillDirName}] Frontmatter missing required field: description`);
   } else if (description.length > 1024) {
     fail(`[${skillDirName}] Description exceeds 1024 chars (${description.length})`);
+  } else if (description.length > 300) {
+    warn(
+      `[${skillDirName}] Description is ${description.length} chars (recommended <= 300 chars for Tier 1 context budget)`
+    );
   }
 
   if (!body.trim()) {
@@ -135,8 +139,33 @@ function validateSkill(skillDirName) {
 
     for (const diskFile of diskFiles) {
       const fullPath = path.join(refsDir, diskFile);
-      if (!fs.readFileSync(fullPath, "utf8").trim()) {
+      const refContent = fs.readFileSync(fullPath, "utf8").replace(/\r\n/g, "\n");
+      if (!refContent.trim()) {
         fail(`[${skillDirName}] Reference file is empty: references/${diskFile}`);
+        continue;
+      }
+      if (/[—–]/.test(refContent)) {
+        warn(
+          `[${skillDirName}] references/${diskFile} contains em-dash or en-dash characters; prefer standard hyphens`
+        );
+      }
+      const fenceLines = refContent
+        .split("\n")
+        .filter((line) => /^\s*```/.test(line)).length;
+      if (fenceLines % 2 !== 0) {
+        fail(`[${skillDirName}] Unclosed code fence in references/${diskFile}`);
+      }
+      if (refContent.includes("## Target Prompt Blueprint")) {
+        if (!refContent.includes("# Instructions")) {
+          fail(
+            `[${skillDirName}] Blueprint in references/${diskFile} is missing '# Instructions' section`
+          );
+        }
+        if (!refContent.includes("# Guidance")) {
+          fail(
+            `[${skillDirName}] Blueprint in references/${diskFile} is missing '# Guidance' section`
+          );
+        }
       }
       if (!referencedFiles.has(diskFile)) {
         warn(`[${skillDirName}] Orphan reference file not linked in SKILL.md: references/${diskFile}`);

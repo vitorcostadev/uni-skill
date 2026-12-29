@@ -6,7 +6,7 @@ Check every prompt against this list before giving it to the student. Vague adje
 
 | Vague Term | Why It Fails | Replace With (Concrete Alternative) |
 | :--- | :--- | :--- |
-| "fast" / "efficient" / "optimized" | No measurable target or bottleneck | Specify time/space complexity target (for example, $O(n \log n)$), latency budget (for example, p95 < 200 ms), or exact metric to measure |
+| "fast" / "efficient" / "optimized" | No measurable target or bottleneck | Specify time/space complexity target (for example, O(n log n)), latency budget (for example, p95 < 200 ms), or exact metric to measure |
 | "clean code" / "best practices" | Subjective and bloated | Name exact rules: function length limit, single responsibility per layer, linter/formatter rules, strict typing |
 | "user-friendly" / "intuitive" | Unverifiable UI/CLI behavior | Specify concrete interaction flow, validation error messages, keyboard/CLI ergonomics, or accessibility criteria |
 | "secure" | Too broad; AI adds superficial comments | Name specific threats/controls: parameterized queries, input validation schema, authz check per resource, no hardcoded secrets |
